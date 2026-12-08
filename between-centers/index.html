@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore multi-axis spindle turning between centers. Move both mounting points, shape a cut profile, and preview successive cuts in 3D."
+    />
+    <title>Between Centers — Multi-axis Lathe Modeler</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="../index.html"
+        ><span class="brand-icon">◎</span> BETWEEN CENTERS
+        <span class="subtitle">A LATHE FORM STUDY</span></a
+      >
+      <nav>
+        <a href="../pottery-template/">Pottery studio</a
+        ><a href="../lathe-tree/">Lathe trees</a
+        ><a href="../index.html">All projects</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">ONE BLANK. MORE THAN ONE AXIS.</p>
+          <h1>Move the centers.<br />Find a different form.</h1>
+        </div>
+        <p>
+          Explore parallel offsets, tilted axes, and successive cuts.<br />The
+          preview shows the wood that remains.
+        </p>
+      </section>
+      <div class="workbench">
+        <aside class="panel settings">
+          <h2>Your blank</h2>
+          <div class="row">
+            <label for="stock">Stock</label
+            ><select id="stock">
+              <option value="round">Round</option>
+              <option value="square">Square</option>
+            </select>
+          </div>
+          <label class="range-label" for="length"
+            >Length <output id="lengthOut"></output></label
+          ><input
+            id="length"
+            type="range"
+            min="80"
+            max="400"
+            step="5"
+            value="220"
+          /><label class="range-label" for="size"
+            >Diameter / width <output id="sizeOut"></output></label
+          ><input
+            id="size"
+            type="range"
+            min="25"
+            max="100"
+            step="1"
+            value="65"
+          /><label class="range-label" for="collar"
+            >Protected end collars <output id="collarOut"></output></label
+          ><input
+            id="collar"
+            type="range"
+            min="5"
+            max="25"
+            step="1"
+            value="10"
+          />
+          <p class="hint">
+            All measurements in millimeters. Collars retain the original stock
+            at both ends for exploring mount positions.
+          </p>
+          <div class="divider"></div>
+          <h2>Try an alignment</h2>
+          <div class="presets">
+            <button data-preset="centered">Centered</button
+            ><button data-preset="parallel">Parallel offset</button
+            ><button data-preset="tilted">Opposite centers</button
+            ><button data-preset="twist">Crossed cuts</button>
+          </div>
+          <p class="hint">
+            Presets replace the current study. Use Save study to keep your
+            design.
+          </p>
+          <div class="divider"></div>
+          <div class="section-heading">
+            <h2>Cut history</h2>
+            <span id="cutCount"></span>
+          </div>
+          <div id="history"></div>
+          <button id="add" class="primary">Keep cut & add another</button>
+          <p class="hint">
+            Each enabled cut removes material from the same blank. Select a cut
+            to edit it. Disable a cut to compare.
+          </p>
+          <button id="reset" class="quiet">Reset study</button>
+        </aside>
+        <section class="viewport-panel">
+          <div class="viewport-bar">
+            <span id="viewTitle">LIVE MATERIAL PREVIEW</span>
+            <div>
+              <button id="front">Front</button
+              ><button id="iso">Perspective</button
+              ><button id="spin" aria-pressed="false">
+                Spin on selected axis
+              </button>
+            </div>
+          </div>
+          <div id="viewport">
+            <div id="renderError" hidden></div>
+            <div class="viewport-caption">
+              <span><i class="orange"></i> Selected axis</span
+              ><span><i class="green"></i> Original stock axis</span>
+            </div>
+            <div id="computing" role="status">Building the model…</div>
+          </div>
+          <div class="view-controls">
+            <label
+              ><input id="ghost" type="checkbox" checked /> Show original
+              blank</label
+            ><label
+              ><input id="axes" type="checkbox" checked /> Show all axes</label
+            ><label
+              >Detail
+              <select id="detail">
+                <option value="28">Fast</option>
+                <option value="40" selected>Fine</option>
+              </select></label
+            ><span>Drag to orbit · scroll to zoom</span>
+          </div>
+          <div class="stats">
+            <div><span>AXIS TILT</span><strong id="tilt"></strong></div>
+            <div>
+              <span>CENTER SEPARATION</span><strong id="separation"></strong>
+            </div>
+            <div>
+              <span>WOOD REMAINING ≈</span><strong id="remaining"></strong>
+            </div>
+          </div>
+          <p id="warning" class="warning" role="status"></p>
+          <div class="section-heading">
+            <h2>Cross-section</h2>
+            <label for="section"
+              >Along blank <output id="sectionOut"></output
+            ></label>
+          </div>
+          <input id="section" type="range" min="1" max="99" value="50" />
+          <div class="section-wrap">
+            <canvas
+              id="slice"
+              width="400"
+              height="300"
+              aria-label="Cross-section of remaining wood at the selected position"
+            ></canvas>
+            <p>
+              The shaded area is retained wood. Each cut is evaluated at its
+              true perpendicular distance from its own axis, including tilted
+              axes. Orange marks the selected axis at this section.
+            </p>
+          </div>
+          <div class="downloads">
+            <button id="save">Save study</button
+            ><label class="file-button"
+              >Load study<input
+                id="load"
+                type="file"
+                accept=".json,application/json" /></label
+            ><button id="stl">Export shape STL</button
+            ><button id="layout">End-center layout SVG</button>
+          </div>
+          <p class="hint">
+            STL is a sampled design mesh in mm, including collars—not machine
+            instructions. The layout SVG uses the same blank-coordinate datum on
+            both ends, not mirrored end views.
+          </p>
+        </section>
+        <aside class="panel cut-settings">
+          <h2 id="selectedTitle">Cut 1 · mounting points</h2>
+          <p class="hint">
+            Drag the orange points on either end face. Both diagrams share the
+            same X/Y coordinates; +Y is up. Use the number fields for exact
+            positions.
+          </p>
+          <div class="end">
+            <h3>Drive end <span>z = 0</span></h3>
+            <canvas
+              id="drivePad"
+              width="240"
+              height="210"
+              aria-label="Drive-end center position. Drag the orange point; precise controls below."
+            ></canvas>
+            <div class="coordinates">
+              <label>X <input id="ax" type="number" step=".5" /></label
+              ><label>Y <input id="ay" type="number" step=".5" /></label>
+            </div>
+          </div>
+          <div class="end">
+            <h3>Tailstock end <span>z = length</span></h3>
+            <canvas
+              id="tailPad"
+              width="240"
+              height="210"
+              aria-label="Tailstock-end center position. Drag the orange point; precise controls below."
+            ></canvas>
+            <div class="coordinates">
+              <label>X <input id="bx" type="number" step=".5" /></label
+              ><label>Y <input id="by" type="number" step=".5" /></label>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <h2>Cut profile</h2>
+          <p class="hint">
+            Target diameters around this cut’s axis. The tool removes everything
+            outside the profile within the selected span.
+          </p>
+          <div class="profile-presets">
+            <button data-profile="straight">Straight</button
+            ><button data-profile="cove">Cove</button
+            ><button data-profile="bead">Bead</button
+            ><button data-profile="taper">Taper</button>
+          </div>
+          <label class="range-label" for="d0"
+            >Start diameter <output id="d0Out"></output></label
+          ><input id="d0" type="range" min="4" max="200" step=".5" /><label
+            class="range-label"
+            for="dm"
+            >Middle diameter <output id="dmOut"></output></label
+          ><input id="dm" type="range" min="4" max="200" step=".5" /><label
+            class="range-label"
+            for="d1"
+            >End diameter <output id="d1Out"></output></label
+          ><input id="d1" type="range" min="4" max="200" step=".5" /><canvas
+            id="profile"
+            width="240"
+            height="100"
+            aria-label="Target diameter profile along the selected spindle axis"
+          ></canvas
+          ><label class="range-label" for="start"
+            >Cut starts along axis <output id="startOut"></output></label
+          ><input id="start" type="range" min="0" max="95" step="1" /><label
+            class="range-label"
+            for="end"
+            >Cut ends along axis <output id="endOut"></output></label
+          ><input id="end" type="range" min="5" max="100" step="1" />
+        </aside>
+      </div>
+      <section class="notes">
+        <div>
+          <h2>What moving the centers does</h2>
+          <p>
+            <b>Same offset at both ends:</b> the spindle axis stays parallel to
+            the original blank axis. <b>Different offsets:</b> the new axis
+            tilts through the blank. <b>Several center pairs:</b> the final
+            surface is the material left after all of the cuts.
+          </p>
+          <p>
+            Alignments alone don’t define a shape—the tool’s diameter profile
+            and cutting span matter too. Try Crossed cuts, disable one cut, and
+            compare the cross-section.
+          </p>
+          <a
+            href="https://www.woodturner.org/common/Uploaded%20files/WoodFunPub/WF0503-2016.pdf"
+            target="_blank"
+            rel="noopener"
+            >AAW: introduction to multi-axis turning</a
+          >
+        </div>
+        <div>
+          <h2>A geometry study, not a safety simulation</h2>
+          <p>
+            The model intersects the original stock with ideal swept cut
+            volumes. It does not simulate tool catches, vibration, grain,
+            deflection, drive-center grip, or safe RPM. Slow animation is only
+            for viewing and has no relationship to lathe speed.
+          </p>
+          <p>
+            Centers are constrained inside the original end faces and end
+            collars are protected, but that does not establish adequate mounting
+            strength. Off-axis work has a larger swept envelope and interrupted
+            cuts. Check actual clearances by hand with power off and follow
+            suitable multi-axis turning instruction.
+          </p>
+          <p class="hint">
+            The Instagram reference could not be inspected. This is a general
+            multi-axis design tool, not a reproduction of that reel.
+          </p>
+        </div>
+      </section>
+      <footer>BETWEEN CENTERS · A STUDY IN SUBTRACTION</footer>
+    </main>
+  </body>
+</html>
