@@ -3,78 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e9e5d9">
-  <meta name="description" content="Design and print full-size front and side bandsaw carving templates for a moose, with lumber presets and custom dimensions.">
-  <title>Timberform — Moose carving templates</title>
+  <meta name="theme-color" content="#ece9e0">
+  <meta name="description" content="Two full-size bandsaw profiles for carving a moose from a rectangular wood blank.">
+  <title>Moose · Timberform carving patterns</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <main class="studio">
     <header class="topbar">
-      <a class="brand" href="../index.html"><span class="brand-mark">T</span><span>timberform<small>CARVING PATTERN STUDIO</small></span></a>
+      <a class="brand" href="../index.html"><span class="brand-mark">T</span><span>timberform<small>WOODCUT PATTERNS</small></span></a>
       <a class="back-link" href="../index.html">← All projects</a>
     </header>
 
     <section class="hero">
-      <div><p class="eyebrow">BANDSAW CARVING · PATTERN 001</p><h1>Big woods.<br><em>Bigger antlers.</em></h1></div>
-      <p class="hero-note">A moose in two cuts.<br>Scale the profiles to your blank, print full-size, and take it to the saw.</p>
+      <div><p class="eyebrow">PATTERN 01 · TWO-CUT CARVING</p><h1>Two cuts.<br><em>One moose.</em></h1></div>
+      <p class="hero-note">A bandsaw carving pattern for a solid wood blank.<br>Trace the side, reset the cut pieces, turn the blank, then trace the front.</p>
     </section>
 
-    <section class="layout" aria-label="Moose carving template studio">
-      <aside class="panel settings">
-        <div class="panel-heading"><span class="step">01</span><h2>Set your blank</h2></div>
-        <p class="intro-copy">Choose a stock size to start, then fine-tune the finished carving dimensions.</p>
-        <label class="field-label" for="stock">STOCK STARTER</label>
+    <section class="workspace" aria-label="Moose carving pattern maker">
+      <aside class="panel controls-panel">
+        <div class="panel-heading"><span>01</span><h2>Choose your blank</h2></div>
+        <p class="copy">Start from actual dressed-lumber dimensions. Set the cut length to match your piece.</p>
+        <label class="field-label" for="stock">COMMON STOCK</label>
         <select id="stock">
-          <option value="2x4">2 × 4 · actual 1.5 × 3.5 in</option>
-          <option value="2x6">2 × 6 · actual 1.5 × 5.5 in</option>
-          <option value="2x8">2 × 8 · actual 1.5 × 7.25 in</option>
-          <option value="4x4">4 × 4 · actual 3.5 × 3.5 in</option>
-          <option value="1x4">1 × 4 · actual 0.75 × 3.5 in</option>
-          <option value="custom">Custom dimensions</option>
+          <option value="2x4">2 × 4 · actual 1½ × 3½ in</option>
+          <option value="2x6">2 × 6 · actual 1½ × 5½ in</option>
+          <option value="4x4">4 × 4 · actual 3½ × 3½ in</option>
+          <option value="2x2">2 × 2 · actual 1½ × 1½ in</option>
+          <option value="1x4">1 × 4 · actual ¾ × 3½ in</option>
+          <option value="custom">Custom blank</option>
         </select>
-        <div class="fields">
-          <label>Overall height <span>in</span><input id="height" type="number" min="3" max="36" step="0.125" value="8"></label>
-          <label>Front width <span>in</span><input id="width" type="number" min="1" max="24" step="0.125" value="3.5"></label>
-          <label>Side depth <span>in</span><input id="depth" type="number" min="0.5" max="12" step="0.125" value="1.5"></label>
+        <div class="dimension-fields">
+          <label>Cut length <span>inches</span><input id="length" type="number" min="3" max="24" step="0.125" value="7"></label>
+          <label>Narrow face <span>inches</span><input id="narrow" type="number" min="0.5" max="12" step="0.125" value="1.5"></label>
+          <label>Wide face <span>inches</span><input id="wide" type="number" min="0.75" max="18" step="0.125" value="3.5"></label>
         </div>
-        <p class="micro-note">Front width and side depth follow the actual board dimensions. Overall height is yours to set.</p>
-        <div class="rule"></div>
-        <div class="panel-heading"><span class="step">02</span><h2>Choose your view</h2></div>
-        <div class="view-select" role="group" aria-label="Preview view">
-          <button class="view-btn active" data-view="three" aria-pressed="true">3D carving</button>
-          <button class="view-btn" data-view="front" aria-pressed="false">Front</button>
-          <button class="view-btn" data-view="side" aria-pressed="false">Side</button>
+        <p class="note">The 2 × 4 starter uses a 7 in cut length, following the reference pattern.</p>
+
+        <div class="cut-order">
+          <div class="panel-heading"><span>02</span><h2>Follow the cuts</h2></div>
+          <div class="order-row"><b>1</b><p><strong>Side profile</strong><small>Trace the narrow face. Cut and keep the pieces.</small></p><span id="sideDims">1.5 × 7 in</span></div>
+          <div class="order-row"><b>2</b><p><strong>Front profile</strong><small>Tape pieces back in place. Turn the blank and trace the wide face.</small></p><span id="frontDims">3.5 × 7 in</span></div>
         </div>
-        <p class="micro-note">Front and side profiles are independent full-size cuts from the same blank.</p>
       </aside>
 
-      <section class="preview panel" aria-label="Live moose preview">
-        <div class="preview-top"><div><span class="eyebrow">LIVE MODEL</span><h2 id="previewTitle">A moose, in the round</h2></div><span class="live-dot">UPDATING</span></div>
-        <div class="artboard" id="artboard" aria-live="polite"></div>
-        <div class="preview-foot"><span id="dimensionsReadout">8 in tall · 3.5 in wide · 1.5 in deep</span><span class="material-tag"><i></i> WHITE PINE BLANK</span></div>
+      <section class="panel preview-panel" aria-label="Carving preview">
+        <div class="preview-head"><div><p class="eyebrow">THE FINISHED FORM</p><h2 id="previewTitle">Moose, after the second cut</h2></div><span class="badge"><i></i> TWO-PROFILE BLANK</span></div>
+        <div class="preview-stage" id="previewStage"></div>
+        <div class="preview-views" role="group" aria-label="Preview view">
+          <button class="view-button active" data-view="carved" aria-pressed="true">Carved form</button>
+          <button class="view-button" data-view="side" aria-pressed="false">1 · Side cut</button>
+          <button class="view-button" data-view="front" aria-pressed="false">2 · Front cut</button>
+        </div>
+        <div class="blank-caption"><span id="blankCaption">7 in long · 3½ in wide · 1½ in thick</span><span>USE DRIED, STRAIGHT-GRAIN STOCK</span></div>
       </section>
 
       <aside class="panel print-panel">
-        <div class="panel-heading"><span class="step">03</span><h2>Make the pattern</h2></div>
-        <p class="intro-copy">Full-size tiled sheets with registration marks and a calibration square.</p>
-        <div class="template-card"><span class="template-icon">F</span><div><strong>Front profile</strong><small>Width × height · antlers and legs</small></div><span class="paper-count" id="frontPages">1 sheet</span></div>
-        <div class="template-card"><span class="template-icon">S</span><div><strong>Side profile</strong><small>Depth × height · body and muzzle</small></div><span class="paper-count" id="sidePages">1 sheet</span></div>
+        <div class="panel-heading"><span>03</span><h2>Print the patterns</h2></div>
+        <p class="copy">Both profiles print full-size. Oversized patterns are tiled with an overlap.</p>
+        <div class="pattern-row"><span class="pattern-number">1</span><div><strong>Side profile</strong><small>For the narrow face</small></div><span id="sideSheets">1 sheet</span></div>
+        <div class="pattern-row"><span class="pattern-number">2</span><div><strong>Front profile</strong><small>For the wide face</small></div><span id="frontSheets">1 sheet</span></div>
         <label class="field-label" for="paper">PAPER</label>
-        <select id="paper"><option value="letter">US Letter · 8.5 × 11 in</option><option value="a4">A4 · 210 × 297 mm</option></select>
-        <div class="print-actions"><button class="primary" id="printBoth">Print both profiles <span>↗</span></button><button class="secondary" id="printFront">Print front only</button><button class="secondary" id="printSide">Print side only</button></div>
-        <button class="download" id="downloadSvg">Download full-size SVGs ↓</button>
-        <p class="print-help"><strong>Print at 100% / actual size.</strong> Turn off “fit to page.” Check the 1-inch calibration square before cutting. Large patterns tile across sheets with a ¼-inch overlap.</p>
-        <details><summary>Using the two profiles</summary><ol><li>Cut the front profile from the wide face of the blank.</li><li>Turn the blank 90° and cut the side profile from the narrow face.</li><li>Keep both cuts centered on the same axis. Follow the sequence that best preserves the antlers and legs in your blank.</li></ol><p>These are starting templates. Check grain direction, blade clearance, and stability before cutting.</p></details>
+        <select id="paper"><option value="letter">US Letter · 8½ × 11 in</option><option value="a4">A4 · 210 × 297 mm</option></select>
+        <button class="print-primary" id="printBoth">Print both profiles <span>↗</span></button>
+        <div class="print-singles"><button id="printSide">Side only</button><button id="printFront">Front only</button></div>
+        <button class="download-button" id="downloadSvg">Download full-size SVGs ↓</button>
+        <p class="print-note"><strong>Print at 100% / Actual size.</strong> Disable “Fit to page,” then check the 1-inch square before cutting.</p>
+        <div class="bench-steps"><h3>Cut order</h3><ol><li>Trace <b>1 · Side</b> on the narrow face and make the first cut.</li><li>Bring all cut pieces back into the original block shape. Hold them with painter’s tape.</li><li>Turn the reassembled blank 90°. Trace <b>2 · Front</b> on the wide face and cut.</li><li>Remove the tape, separate the pieces, and sand the saw marks.</li></ol></div>
       </aside>
     </section>
 
-    <section class="profiles" aria-label="Printable profile previews">
-      <div class="profiles-head"><div><p class="eyebrow">THE CUTTING LINES</p><h2>Two profiles. One moose.</h2></div><p>Black outlines mark the finished silhouette. Scale is shown at the dimensions above.</p></div>
-      <div class="profile-grid"><article class="profile-card"><div class="profile-label"><span>01</span><h3>Front profile</h3><span id="frontSize">3.5 × 8 in</span></div><div class="profile-drawing" id="frontDrawing"></div><p>Wide face of the blank · includes broad palm antlers</p></article><article class="profile-card"><div class="profile-label"><span>02</span><h3>Side profile</h3><span id="sideSize">1.5 × 8 in</span></div><div class="profile-drawing" id="sideDrawing"></div><p>Narrow face of the blank · moose facing left</p></article></div>
+    <section class="pattern-section" aria-label="Full-size profile drawings">
+      <div class="pattern-section-heading"><div><p class="eyebrow">THE ACTUAL CUT LINES</p><h2>Keep both patterns with the blank.</h2></div><p>Print these as working silhouettes. The page margins are only for the sheet layout.</p></div>
+      <div class="profile-grid">
+        <article class="profile-card"><header><span class="pattern-number">1</span><div><h3>Side profile</h3><p>Narrow face · moose facing left</p></div><strong id="sideSize">1½ × 7 in</strong></header><div class="drawing" id="sideDrawing"></div><footer><span>TRACE BEFORE REASSEMBLING</span><span>PROFILE 1</span></footer></article>
+        <article class="profile-card"><header><span class="pattern-number">2</span><div><h3>Front profile</h3><p>Wide face · antlers and paired legs</p></div><strong id="frontSize">3½ × 7 in</strong></header><div class="drawing" id="frontDrawing"></div><footer><span>TRACE AFTER TAPING CUTS BACK TOGETHER</span><span>PROFILE 2</span></footer></article>
+      </div>
     </section>
-    <footer><span>TIMBERFORM · MADE FOR THE WORKBENCH</span><span>Pattern 001 · Moose</span></footer>
+
+    <footer class="site-footer"><span>TIMBERFORM · MADE FOR THE WORKBENCH</span><span>MOOSE · PATTERN 01</span></footer>
   </main>
   <div id="printPages" aria-hidden="true"></div>
 </body>

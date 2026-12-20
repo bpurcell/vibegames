@@ -1,138 +1,188 @@
 const $ = (selector) => document.querySelector(selector);
-const controls = { stock: $('#stock'), height: $('#height'), width: $('#width'), depth: $('#depth'), paper: $('#paper') };
-const dimensions = { letter: [8.5, 11], a4: [210 / 25.4, 297 / 25.4] };
+const stock = $('#stock');
+const lengthInput = $('#length');
+const narrowInput = $('#narrow');
+const wideInput = $('#wide');
+const paperInput = $('#paper');
+const paperSizes = { letter: [8.5, 11], a4: [210 / 25.4, 297 / 25.4] };
 const presets = {
-  '2x4': [8, 3.5, 1.5],
-  '2x6': [10, 5.5, 1.5],
-  '2x8': [12, 7.25, 1.5],
-  '4x4': [8, 3.5, 3.5],
-  '1x4': [8, 3.5, 0.75],
+  '2x4': [7, 1.5, 3.5],
+  '2x6': [7, 1.5, 5.5],
+  '4x4': [7, 3.5, 3.5],
+  '2x2': [7, 1.5, 1.5],
+  '1x4': [7, 0.75, 3.5],
 };
-const profiles = {
-  front: `M137 214 L116 199 L102 183 L83 177 L63 165 L48 149 L43 138 L48 134 L62 147 L56 129 L61 125 L75 147 L84 157 L91 151 L82 134 L84 128 L91 130 L102 153 L116 164 L133 176 L145 163 L161 150 L173 132 L179 128 L184 132 L175 154 L187 145 L196 126 L203 123 L207 129 L197 153 L212 144 L224 126 L231 125 L232 132 L220 154 L203 170 L185 180 L171 198 L154 213 L155 225 Q173 232 182 247 Q208 259 235 270 Q252 281 259 303 L258 348 Q255 363 244 374 L234 380 L234 438 L241 455 L238 465 L220 465 L216 459 L220 447 L217 388 L205 389 L201 458 L204 473 L200 484 L181 484 L177 478 L181 465 L180 390 L153 392 L151 457 L155 474 L151 484 L132 484 L128 478 L132 464 L131 389 L113 387 L111 446 L116 461 L112 473 L94 473 L90 467 L94 454 L94 382 L81 375 Q67 365 64 347 L64 307 Q68 280 89 270 L119 250 Q127 235 137 225 Z`,
-  side: `M88 281 Q78 270 78 253 L80 220 Q82 204 97 193 L130 173 L157 147 Q167 132 175 113 L181 84 L176 64 L182 54 L191 59 L197 75 L198 97 L213 91 L224 72 L233 69 L237 76 L231 96 L218 111 L220 127 L237 119 L245 102 L253 99 L257 107 L250 129 L237 145 L222 154 L209 171 Q226 183 232 201 L239 237 L233 268 L227 289 L220 364 L227 449 L236 468 L231 482 L208 482 L201 476 L205 465 L202 381 L195 316 L180 316 L175 390 L180 458 L188 473 L183 485 L161 485 L154 479 L158 467 L153 396 L155 315 L136 318 L128 387 L132 461 L139 476 L134 487 L112 487 L105 481 L109 469 L105 391 L108 318 L96 310 Z M94 232 Q132 205 181 203 Q207 204 219 222 L225 258 Q215 278 194 284 L121 286 Q96 279 89 261 Z M106 234 Q100 221 90 213 L70 210 L64 203 L70 197 L96 198 L111 210 Z M72 211 L52 211 L44 205 L51 199 L70 199 Z M155 181 L170 161 L184 155 L191 164 L178 186 Z`,
-};
-const profileTitles = { front: 'Front profile', side: 'Side profile' };
 
-function number(value) { return Number(value); }
-function inch(value) { return `${Number(value.toFixed(2))} in`; }
-function profileSvg(kind, labels = false) {
-  const path = profiles[kind];
-  const transform = kind === 'front' ? 'translate(-84 -184) scale(1.94 1.5)' : 'translate(-28 -67) scale(1.09 1.247)';
-  const eye = kind === 'side' ? '<circle class="eye" cx="91" cy="204" r="2.6"/>' : '<circle class="eye" cx="128" cy="174" r="2.2"/><circle class="eye" cx="164" cy="174" r="2.2"/>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 540" preserveAspectRatio="none" role="img" aria-label="Moose ${kind} profile silhouette"><g transform="${transform}"><path class="silhouette" d="${path}"/>${eye}</g>${labels ? '<path class="ground" d="M30 510H390"/><path class="dimension" d="M24 18V510M20 18H29M20 510H29"/><text class="dim-text" x="9" y="270" transform="rotate(-90 9 270)">HEIGHT</text>' : ''}</svg>`;
+// The line art is kept as paths so both on-screen diagrams and printable
+// outlines use exactly the same cut shape.
+const profiles = {
+  side: {
+    body: `M101 662 L83 662 L78 648 L84 562 L82 519 L68 483 Q58 459 65 431 Q71 401 98 378 L130 351 L150 322 L155 289 L147 276 L126 270 L98 268 L86 258 L91 249 L113 251 L100 237 L105 229 L125 243 L136 237 Q142 214 158 209 Q181 207 194 226 L197 236 L211 231 L218 212 L226 211 L226 236 L215 262 L200 282 L192 304 L195 326 L220 341 L264 356 Q292 375 301 403 L307 435 L301 469 L289 508 L285 638 L297 651 L290 662 L261 662 L253 651 L260 638 L257 539 L246 497 L229 476 L199 468 L180 487 L172 538 L171 638 L179 651 L172 662 L143 662 L135 651 L142 638 L142 530 L130 491 L115 477 L106 517 L105 562 L113 642 Z`,
+    antlers: `M166 226 L149 211 L128 199 L108 184 L94 165 L83 146 L88 139 L103 155 L97 135 L104 130 L118 160 L130 166 L123 144 L130 140 L145 171 L159 177 L171 166 L178 148 L185 145 L189 152 L181 177 L196 172 L211 157 L220 157 L224 164 L208 184 L190 198 L178 216 Z`,
+  },
+  front: {
+    body: `M180 231 L157 220 L143 222 L132 243 L146 260 Q134 282 114 294 L81 312 Q55 333 51 361 L51 445 Q54 469 70 485 L82 500 L84 639 L77 650 L84 663 L132 663 L139 651 L133 639 L134 512 L226 512 L227 639 L221 651 L228 663 L276 663 L283 650 L276 639 L279 500 L291 485 Q307 469 309 445 L309 361 Q305 333 279 312 L246 294 Q225 282 214 260 L228 243 L217 222 L203 220 Z`,
+    antlers: `M179 231 L157 219 L134 209 L109 195 L86 179 L66 160 L50 139 L46 126 L53 120 L73 139 L65 117 L72 112 L91 143 L103 148 L96 122 L103 117 L122 152 L141 163 L159 179 L172 201 Z M181 231 L203 219 L226 209 L251 195 L274 179 L294 160 L310 139 L314 126 L307 120 L287 139 L295 117 L288 112 L269 143 L257 148 L264 122 L257 117 L238 152 L219 163 L201 179 L188 201 Z`,
+  },
+};
+
+function fmt(value) {
+  const rounded = Math.round(value * 1000) / 1000;
+  if (Math.abs(rounded - Math.round(rounded)) < 0.0001) return `${Math.round(rounded)}`;
+  return `${rounded}`;
 }
-function modelSvg(view = 'three', height = 8, width = 3.5, depth = 1.5) {
-  if (view === 'front' || view === 'side') return profileSvg(view, false).replace('<svg ', '<svg class="preview-profile" ');
-  const sy = Math.max(.65, Math.min(1.45, height / 8));
-  const sx = Math.max(.75, Math.min(1.35, Math.sqrt((width * depth) / (3.5 * 1.5))));
-  return `<svg viewBox="0 0 600 430" role="img" aria-label="Three-dimensional carved moose preview" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="wood" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#b99368"/><stop offset=".5" stop-color="#d3b58a"/><stop offset="1" stop-color="#96744e"/></linearGradient><linearGradient id="woodDark" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#9c7a53"/><stop offset="1" stop-color="#6f573b"/></linearGradient><filter id="shadow" x="-.3" y="-.5" width="1.7" height="2"><feGaussianBlur stdDeviation="8"/></filter></defs>
-    <ellipse cx="303" cy="365" rx="178" ry="22" fill="#77684e" opacity=".13" filter="url(#shadow)"/>
-    <path d="M134 364 Q300 345 473 367" fill="none" stroke="#d8d3c6" stroke-width="1" stroke-dasharray="3 6"/>
-    <g transform="translate(300 375) scale(${sx} ${sy}) translate(-300 -375)">
-      <!-- carved legs -->
-      <path d="M204 270 Q216 268 226 276 L228 345 L224 362 L224 383 L212 383 L208 363 L207 319 L199 304Z" fill="url(#woodDark)" stroke="#775e40" stroke-width="2"/>
-      <path d="M252 279 L269 279 L270 344 L266 364 L268 383 L255 383 L250 364 L247 319Z" fill="url(#wood)" stroke="#866b49" stroke-width="2"/>
-      <path d="M393 270 L410 271 L415 341 L410 363 L412 383 L399 383 L393 364 L390 314Z" fill="url(#woodDark)" stroke="#775e40" stroke-width="2"/>
-      <path d="M427 260 Q444 259 452 272 L449 340 L444 362 L446 383 L433 383 L428 363 L424 315Z" fill="url(#wood)" stroke="#866b49" stroke-width="2"/>
-      <!-- shoulder, body and rump -->
-      <path d="M173 201 Q182 160 223 146 L336 142 Q383 151 421 179 Q449 202 451 244 L439 279 Q405 300 347 299 L225 292 Q184 277 170 247Z" fill="url(#wood)" stroke="#876b48" stroke-width="2.5"/>
-      <path d="M184 198 Q198 161 231 151 L247 153 Q229 203 233 290 Q191 280 175 245Z" fill="#e0c397" opacity=".45"/>
-      <path d="M428 195 Q450 195 464 214 L460 247 L445 260 L433 249Z" fill="url(#woodDark)" stroke="#775e40" stroke-width="2"/>
-      <!-- rising neck -->
-      <path d="M182 204 Q176 177 190 151 L228 109 Q245 91 276 104 L299 125 L281 176 L245 234 L209 242Z" fill="url(#wood)" stroke="#866b49" stroke-width="2.5"/>
-      <path d="M202 177 Q215 136 247 112 L260 118 Q245 154 233 211 L210 230Z" fill="#e3c99f" opacity=".38"/>
-      <!-- broad muzzle and face -->
-      <path d="M252 105 Q254 82 275 67 Q299 55 322 68 L343 88 L354 116 L338 142 L299 149 L278 134Z" fill="url(#wood)" stroke="#806444" stroke-width="2.5"/>
-      <path d="M325 103 Q352 94 372 103 L382 117 L370 136 L338 140 L323 126Z" fill="url(#woodDark)" stroke="#755b3d" stroke-width="2"/>
-      <path d="M371 111 Q388 111 393 119 Q391 130 373 133 L363 126Z" fill="#806448"/>
-      <circle cx="306" cy="91" r="3.4" fill="#292b26"/><circle cx="307" cy="90" r="1" fill="#fff" opacity=".8"/>
-      <path d="M279 76 L264 54 L272 48 L293 64M324 77 L341 58 L348 62 L339 91" fill="#8a6a46" stroke="#72583a" stroke-width="2"/>
-      <!-- palmated antlers -->
-      <path d="M291 72 Q270 46 254 35 L241 17 L247 13 L265 30 L273 10 L279 11 L278 36 L295 51 Q312 32 326 15 L333 17 L321 40 L349 30 L353 36 L324 54 L310 75Z" fill="url(#woodDark)" stroke="#705536" stroke-width="2.3" stroke-linejoin="round"/>
-      <path d="M265 34 L248 23M277 35 L279 17M324 41 L333 23M330 47 L347 36" fill="none" stroke="#d9bd8e" stroke-width="2" opacity=".6"/>
-      <!-- hand-cut grain hints -->
-      <path d="M262 251 Q320 237 382 251M258 259 Q319 247 380 260" fill="none" stroke="#8d704d" stroke-width="1" opacity=".34"/>
-      <path d="M217 363 L225 362M255 365 L267 365M399 364 L411 364M432 364 L445 364" stroke="#5f4a34" stroke-width="3"/>
+function niceInches(value) {
+  const close = [
+    [0.75, '¾'], [1.25, '1¼'], [1.5, '1½'], [1.75, '1¾'], [2.5, '2½'],
+    [3.5, '3½'], [5.5, '5½'], [7.25, '7¼'],
+  ].find(([n]) => Math.abs(value - n) < 0.002);
+  return close ? close[1] : fmt(value);
+}
+function inches(value) { return `${niceInches(value)} in`; }
+function dims(width, height) { return `${niceInches(width)} × ${niceInches(height)} in`; }
+
+function transformFor(kind) {
+  return kind === 'front' ? 'translate(-58 0) scale(1.23 1)' : 'translate(-35 0) scale(.60 1)';
+}
+function frameWidth(kind) {
+  return kind === 'front' ? 350 : 150;
+}
+function profilePaths(kind) { return [profiles[kind].antlers, profiles[kind].body]; }
+function profileMarkup(kind, print = false) {
+  const cls = print ? '' : ' class="profile-outline"';
+  const attrs = print ? ' fill="none" stroke="#111" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"' : cls;
+  return profilePaths(kind).map((d) => `<path${attrs} d="${d}" transform="${transformFor(kind)}"/>`).join('');
+}
+function profileSvg(kind, labels = false) {
+  const t = transformFor(kind);
+  const name = kind === 'side' ? 'side' : 'front';
+  const fw = frameWidth(kind);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fw} 700" preserveAspectRatio="none" role="img" aria-label="Moose ${name} bandsaw profile">${profileMarkup(kind)}${labels ? `<path class="centerline" d="M${fw / 2} 16V684"/><path class="groundline" d="M4 678H${fw - 4}"/><path class="dimensionline" d="M4 24V678M1 24H7M1 678H7"/><text class="dimensiontext" x="3" y="364" transform="rotate(-90 3 364)">CUT LENGTH</text>` : ''}</svg>`;
+}
+
+function carvedSvg() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" role="img" aria-label="Wooden moose carving shown in three-quarter view">
+    <defs><linearGradient id="woodFront" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#d5b78c"/><stop offset=".54" stop-color="#bd9669"/><stop offset="1" stop-color="#9b7951"/></linearGradient><linearGradient id="woodSide" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9e7b53"/><stop offset="1" stop-color="#725a3e"/></linearGradient><filter id="softShadow" x="-.3" y="-.6" width="1.6" height="2.2"><feGaussianBlur stdDeviation="9"/></filter></defs>
+    <ellipse cx="306" cy="352" rx="175" ry="22" fill="#75664e" opacity=".16" filter="url(#softShadow)"/>
+    <path d="M115 356 Q304 340 481 357" fill="none" stroke="#d1cec2" stroke-width="1.2" stroke-dasharray="3 6"/>
+    <g stroke="#735a3d" stroke-width="2" stroke-linejoin="round">
+      <g transform="translate(15 7)" fill="url(#woodSide)">
+        <path d="M214 268 Q227 266 238 275 L237 331 L231 354 L233 376 L219 376 L213 357 L210 316Z"/>
+        <path d="M261 281 L277 278 L280 331 L276 354 L279 376 L265 376 L258 357 L255 319Z"/>
+        <path d="M403 269 L419 270 L420 329 L414 351 L417 376 L402 376 L397 354 L394 314Z"/>
+        <path d="M437 257 Q450 258 456 271 L452 330 L447 354 L450 376 L435 376 L430 355 L427 313Z"/>
+        <path d="M182 206 Q183 171 210 150 L258 122 Q291 103 325 115 L357 132 Q383 141 414 165 Q447 190 454 221 L450 265 Q433 291 389 300 L278 301 Q229 294 195 270Z"/>
+      </g>
+      <g fill="url(#woodFront)">
+        <path d="M203 267 Q217 265 228 274 L227 332 L222 354 L224 376 L209 376 L203 357 L200 315Z"/>
+        <path d="M250 280 L267 278 L270 331 L266 354 L269 376 L254 376 L248 357 L245 318Z"/>
+        <path d="M392 269 L407 270 L409 329 L403 351 L406 376 L391 376 L386 354 L383 314Z"/>
+        <path d="M425 257 Q438 258 444 271 L441 330 L435 354 L438 376 L423 376 L418 355 L415 313Z"/>
+        <path d="M171 202 Q177 164 207 145 L251 119 Q278 101 312 111 L349 130 Q382 146 406 174 Q431 201 433 231 L427 266 Q406 290 370 297 L266 299 Q216 291 185 269Z"/>
+        <path d="M172 209 Q166 177 181 151 L211 111 Q224 94 247 102 L276 122 L291 156 L268 202 L235 247 L204 251Z"/>
+        <path d="M232 127 Q230 103 247 81 Q267 63 289 72 L309 91 L318 116 L306 143 L273 151 L249 140Z"/>
+        <path d="M303 106 Q330 96 350 108 L365 123 L352 141 L321 145 L305 130Z" fill="#a68158"/>
+        <path d="M294 103 L275 91 L255 86 L234 76 L214 63 L199 48 L193 34 L199 29 L218 46 L211 28 L218 23 L235 51 L247 57 L239 35 L246 30 L263 61 L278 69 L296 87Z" fill="#a17e55"/>
+        <path d="M304 103 L323 91 L343 86 L364 76 L384 63 L399 48 L405 34 L399 29 L380 46 L387 28 L380 23 L363 51 L351 57 L359 35 L352 30 L335 61 L320 69 L302 87Z" fill="#9b7850"/>
+      </g>
+      <path d="M199 180 Q217 149 250 125" fill="none" stroke="#e2cba5" stroke-width="3" opacity=".5"/>
+      <path d="M302 242 Q346 232 389 243M296 250 Q344 241 385 252" fill="none" stroke="#866945" stroke-width="1.4" opacity=".5"/>
+      <path d="M222 354 L226 353M254 355 L268 355M391 353 L406 353M424 354 L438 354" fill="none" stroke="#5a4731" stroke-width="3"/>
     </g>
-    <text x="300" y="410" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" letter-spacing="2" fill="#8a897e">CARVED FROM A SINGLE BLANK</text>
+    <circle cx="285" cy="102" r="3.2" fill="#262721"/><circle cx="286" cy="101" r=".9" fill="#fff"/>
+    <path d="M351 121 Q365 120 369 127 Q365 135 352 135" fill="#70583d"/>
+    <text x="300" y="405" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" letter-spacing="1.7" fill="#858479">SIDE CUT + FRONT CUT · ONE CARVED FORM</text>
   </svg>`;
 }
-function updateReadouts() {
-  const h = number(controls.height.value), w = number(controls.width.value), d = number(controls.depth.value);
-  $('#dimensionsReadout').textContent = `${inch(h)} tall · ${inch(w)} wide · ${inch(d)} deep`;
-  $('#frontSize').textContent = `${inch(w)} × ${inch(h)}`;
-  $('#sideSize').textContent = `${inch(d)} × ${inch(h)}`;
-  $('#frontDrawing').innerHTML = profileSvg('front', true);
+
+let currentView = 'carved';
+function values() {
+  return { length: Number(lengthInput.value), narrow: Number(narrowInput.value), wide: Number(wideInput.value) };
+}
+function tileCount(w, h, paperW, paperH) {
+  const availW = paperW - .8, availH = paperH - 1.5, overlap = .25;
+  return Math.max(1, Math.ceil((w - overlap) / (availW - overlap))) * Math.max(1, Math.ceil((h - overlap) / (availH - overlap)));
+}
+function update() {
+  const { length, narrow, wide } = values();
+  $('#sideDims').textContent = dims(narrow, length);
+  $('#frontDims').textContent = dims(wide, length);
+  $('#sideSize').textContent = dims(narrow, length);
+  $('#frontSize').textContent = dims(wide, length);
+  $('#blankCaption').textContent = `${inches(length)} long · ${inches(wide)} wide · ${inches(narrow)} thick`;
   $('#sideDrawing').innerHTML = profileSvg('side', true);
-  const paper = dimensions[controls.paper.value];
-  const tileW = paper[0] - .8, tileH = paper[1] - 1.55;
-  const frontCount = tileCount(w, h, tileW, tileH), sideCount = tileCount(d, h, tileW, tileH);
-  $('#frontPages').textContent = `${frontCount} ${frontCount === 1 ? 'sheet' : 'sheets'}`;
-  $('#sidePages').textContent = `${sideCount} ${sideCount === 1 ? 'sheet' : 'sheets'}`;
+  $('#frontDrawing').innerHTML = profileSvg('front', true);
+  const [paperW, paperH] = paperSizes[paperInput.value];
+  const nSide = tileCount(narrow, length, paperW, paperH);
+  const nFront = tileCount(wide, length, paperW, paperH);
+  $('#sideSheets').textContent = `${nSide} ${nSide === 1 ? 'sheet' : 'sheets'}`;
+  $('#frontSheets').textContent = `${nFront} ${nFront === 1 ? 'sheet' : 'sheets'}`;
+  drawPreview();
 }
-function tileCount(w, h, maxW, maxH) {
-  const across = Math.max(1, Math.ceil((w - .25) / (maxW - .25)));
-  const down = Math.max(1, Math.ceil((h - .25) / (maxH - .25)));
-  return across * down;
+function drawPreview() {
+  if (currentView === 'carved') {
+    $('#previewStage').innerHTML = carvedSvg();
+    $('#previewTitle').textContent = 'Moose, after the second cut';
+  } else {
+    const kind = currentView;
+    $('#previewStage').innerHTML = profileSvg(kind, false).replace('<svg ', '<svg class="profile-preview" ');
+    $('#previewTitle').textContent = kind === 'side' ? '1 · Side profile on the narrow face' : '2 · Front profile on the wide face';
+  }
 }
-let currentView = 'three';
-function render() {
-  const h = number(controls.height.value), w = number(controls.width.value), d = number(controls.depth.value);
-  $('#artboard').innerHTML = modelSvg(currentView, h, w, d);
-  $('#previewTitle').textContent = currentView === 'three' ? 'A moose, in the round' : profileTitles[currentView];
-  updateReadouts();
-}
-controls.stock.addEventListener('change', () => {
-  if (presets[controls.stock.value]) [controls.height.value, controls.width.value, controls.depth.value] = presets[controls.stock.value];
-  render();
+stock.addEventListener('change', () => {
+  if (presets[stock.value]) [lengthInput.value, narrowInput.value, wideInput.value] = presets[stock.value];
+  update();
 });
-for (const input of [controls.height, controls.width, controls.depth]) input.addEventListener('input', () => { controls.stock.value = 'custom'; render(); });
-controls.paper.addEventListener('change', updateReadouts);
-document.querySelectorAll('.view-btn').forEach((button) => button.addEventListener('click', () => {
+for (const field of [lengthInput, narrowInput, wideInput]) field.addEventListener('input', () => { stock.value = 'custom'; update(); });
+paperInput.addEventListener('change', update);
+document.querySelectorAll('.view-button').forEach((button) => button.addEventListener('click', () => {
   currentView = button.dataset.view;
-  document.querySelectorAll('.view-btn').forEach((other) => { const active = other === button; other.classList.toggle('active', active); other.setAttribute('aria-pressed', String(active)); });
-  render();
+  document.querySelectorAll('.view-button').forEach((b) => { const active = b === button; b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active)); });
+  drawPreview();
 }));
 
-function buildPrintPages(which) {
-  const [paperW, paperH] = dimensions[controls.paper.value];
-  const maxW = paperW - .8, maxH = paperH - 1.55, overlap = .25;
-  const h = number(controls.height.value), w = number(controls.width.value), d = number(controls.depth.value);
-  const all = [];
-  for (const kind of (which === 'both' ? ['front', 'side'] : [which])) {
-    const realW = kind === 'front' ? w : d;
-    const cols = Math.max(1, Math.ceil((realW - overlap) / (maxW - overlap)));
-    const rows = Math.max(1, Math.ceil((h - overlap) / (maxH - overlap)));
+function makePrintPages(which) {
+  const [paperW, paperH] = paperSizes[paperInput.value];
+  const availW = paperW - .8, availH = paperH - 1.5, overlap = .25;
+  const { length, narrow, wide } = values();
+  const list = [];
+  for (const kind of which === 'both' ? ['side', 'front'] : [which]) {
+    const realW = kind === 'side' ? narrow : wide;
+    const cols = Math.max(1, Math.ceil((realW - overlap) / (availW - overlap)));
+    const rows = Math.max(1, Math.ceil((length - overlap) / (availH - overlap)));
     for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-      const x = col * (maxW - overlap), y = row * (maxH - overlap);
-      const tileWidth = Math.min(maxW, realW - x), tileHeight = Math.min(maxH, h - y);
-      const vx = x * 420 / realW, vy = y * 540 / h, vw = tileWidth * 420 / realW, vh = tileHeight * 540 / h;
-      const path = profiles[kind];
-      const transform = kind === 'front' ? 'translate(-84 -184) scale(1.94 1.5)' : 'translate(-28 -67) scale(1.09 1.247)';
-      const eye = kind === 'side' ? '<circle cx="91" cy="204" r="2.6" fill="#111"/>' : '<circle cx="128" cy="174" r="2.2" fill="#111"/><circle cx="164" cy="174" r="2.2" fill="#111"/>';
-      const index = `${row + 1}-${col + 1}`;
-      const svg = `<svg class="sheet-svg" xmlns="http://www.w3.org/2000/svg" width="${tileWidth}in" height="${tileHeight}in" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="none"><g transform="${transform}"><path fill="none" stroke="#111" stroke-width="1.4" stroke-linejoin="round" d="${path}"/>${eye}</g></svg>`;
-      const marks = `<svg class="tile-reg" width="${tileWidth}in" height="${tileHeight}in" viewBox="0 0 ${tileWidth * 72} ${tileHeight * 72}" aria-hidden="true"><path d="M0 0H12M0 0V12 M${tileWidth * 72} 0h-12m12 0v12M0 ${tileHeight * 72}h12m-12 0v-12m${tileWidth * 72} ${tileHeight * 72}h-12m12 0v-12" fill="none" stroke="#777" stroke-width=".5"/><text x="5" y="15">${index}</text></svg>`;
-      all.push(`<section class="sheet" style="--paper-width:${paperW}in;--paper-height:${paperH}in"><div class="sheet-title">MOOSE · ${kind.toUpperCase()} PROFILE</div><div class="sheet-meta">${inch(realW)} wide × ${inch(h)} tall · sheet ${row * cols + col + 1} of ${rows * cols} · row ${row + 1}/${rows}, column ${col + 1}/${cols}</div>${svg}${marks}<div class="sheet-footer">Align matching cross marks at the ¼ in overlap · print at actual size</div><div class="cal-square">1 IN<br>CALIBRATION</div></section>`);
+      const x = col * (availW - overlap), y = row * (availH - overlap);
+      const tileW = Math.min(availW, realW - x), tileH = Math.min(availH, length - y);
+      const fw = frameWidth(kind);
+      const vbX = x * fw / realW, vbY = y * 700 / length;
+      const vbW = tileW * fw / realW, vbH = tileH * 700 / length;
+      const n = row * cols + col + 1, total = rows * cols;
+      const name = kind === 'side' ? 'SIDE' : 'FRONT';
+      const svg = `<svg class="sheet-svg" xmlns="http://www.w3.org/2000/svg" width="${tileW}in" height="${tileH}in" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" preserveAspectRatio="none">${profileMarkup(kind, true)}</svg>`;
+      const marks = `<svg class="sheet-marks" width="${tileW}in" height="${tileH}in" viewBox="0 0 ${tileW * 72} ${tileH * 72}" aria-hidden="true"><path d="M0 0H12M0 0V12 M${tileW * 72} 0h-12m12 0v12M0 ${tileH * 72}h12m-12 0v-12m${tileW * 72} ${tileH * 72}h-12m12 0v-12"/><text x="5" y="16">${row + 1}-${col + 1}</text></svg>`;
+      list.push(`<section class="sheet" style="--paper-width:${paperW}in;--paper-height:${paperH}in"><div class="sheet-title">MOOSE · PROFILE ${kind === 'side' ? '1 · SIDE' : '2 · FRONT'}</div><div class="sheet-meta">${dims(realW, length)} · sheet ${n} of ${total} · row ${row + 1}/${rows}, column ${col + 1}/${cols}</div>${svg}${marks}<div class="sheet-footer">Align matching sheet marks at the ¼ in overlap · cut at actual size</div><div class="calibration">1 IN<br>CHECK</div></section>`);
     }
   }
-  $('#printPages').innerHTML = all.join('');
-  let style = document.querySelector('#dynamicPrintRule');
-  if (!style) { style = document.createElement('style'); style.id = 'dynamicPrintRule'; document.head.append(style); }
-  style.textContent = `@media print{@page{size:${paperW}in ${paperH}in;margin:0}}`;
+  $('#printPages').innerHTML = list.join('');
+  let rule = $('#dynamicPrintRule');
+  if (!rule) { rule = document.createElement('style'); rule.id = 'dynamicPrintRule'; document.head.append(rule); }
+  rule.textContent = `@media print{@page{size:${paperW}in ${paperH}in;margin:0}}`;
 }
-function print(which) { buildPrintPages(which); window.print(); }
+function print(which) { makePrintPages(which); window.print(); }
 $('#printBoth').addEventListener('click', () => print('both'));
-$('#printFront').addEventListener('click', () => print('front'));
 $('#printSide').addEventListener('click', () => print('side'));
+$('#printFront').addEventListener('click', () => print('front'));
 $('#downloadSvg').addEventListener('click', () => {
-  const h = number(controls.height.value), w = number(controls.width.value), d = number(controls.depth.value);
-  for (const [kind, realW] of [['front', w], ['side', d]]) {
-    const transform = kind === 'front' ? 'translate(-84 -184) scale(1.94 1.5)' : 'translate(-28 -67) scale(1.09 1.247)';
-    const data = `<svg xmlns="http://www.w3.org/2000/svg" width="${realW}in" height="${h}in" viewBox="0 0 420 540" preserveAspectRatio="none"><title>Moose ${kind} bandsaw carving profile · ${inch(realW)} × ${inch(h)}</title><g transform="${transform}"><path d="${profiles[kind]}" fill="none" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></g></svg>`;
-    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([data], { type: 'image/svg+xml' })); link.download = `moose-${kind}-${realW}x${h}in.svg`; link.click(); URL.revokeObjectURL(link.href);
+  const { length, narrow, wide } = values();
+  for (const [kind, realW] of [['side', narrow], ['front', wide]]) {
+    const title = `Moose profile ${kind} · ${dims(realW, length)}`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${realW}in" height="${length}in" viewBox="0 0 ${frameWidth(kind)} 700" preserveAspectRatio="none"><title>${title}</title>${profileMarkup(kind, true)}</svg>`;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    link.download = `moose-${kind}-${fmt(realW)}x${fmt(length)}in.svg`;
+    link.click();
+    URL.revokeObjectURL(link.href);
   }
 });
-render();
+
+update();
